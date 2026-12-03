@@ -1,5 +1,6 @@
 /* Everest Digital · LP Everest Cloud
-   Identidade: everestdigital.com.br (âmbar #F6B328, grafite, Poppins, símbolo da montanha)
+   Identidade: everestdigital.com.br (âmbar #F6B328, grafite, símbolo da montanha)
+   Tipografia: Figtree nos títulos (regular com destaques em bold), Poppins no texto e nos botões
    Escala e diagramação: padrão de LPs da 3ADS (container 1180, H1 ~52px, H2 ~38px, texto 17px) */
 
 :root {
@@ -35,6 +36,8 @@
   --fs-sm: 0.9375rem;
   --fs-xs: 0.8125rem;
 
+  --font-display: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --amber-grad: linear-gradient(80deg, #f6b328 0%, #ffdd97 100%);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --mt-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 723'%3E%3Cpath fill-rule='evenodd' d='M0 723 L387 0 L558 318 L669 110 L999 723 L693 723 L385 150 L118 650 L458 650 L420 723 Z M669 257 L597 390 L736 650 L881 650 Z'/%3E%3C/svg%3E");
 }
@@ -56,14 +59,15 @@ body {
 
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
-h1, h2, h3 { margin: 0; color: inherit; text-wrap: balance; }
+h1, h2, h3 { margin: 0; color: inherit; text-wrap: balance; font-family: var(--font-display); }
 p { margin: 0; text-wrap: pretty; }
 ul, ol { margin: 0; padding: 0; }
 figure { margin: 0; }
 ::selection { background: var(--amber); color: var(--ink); }
 
-h1 { font-size: var(--fs-h1); font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; }
-h2 { font-size: var(--fs-h2); font-weight: 600; line-height: 1.16; letter-spacing: -0.025em; color: var(--ink); }
+h1 { font-size: var(--fs-h1); font-weight: 400; line-height: 1.1; letter-spacing: -0.03em; }
+h2 { font-size: var(--fs-h2); font-weight: 400; line-height: 1.16; letter-spacing: -0.025em; color: var(--ink); }
+h1 strong, h2 strong { font-weight: 700; }
 h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); }
 
 .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -93,8 +97,8 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
 }
 .btn:hover { transform: translateY(-2px); }
 .btn:active { transform: translateY(0); }
-.btn-amber { background: var(--amber); color: var(--ink); }
-.btn-amber:hover { background: var(--amber-hover); }
+.btn-amber { background: var(--amber-grad); color: var(--ink); }
+.btn-amber:hover { background: linear-gradient(80deg, #f8bd3f 0%, #ffe6b3 100%); box-shadow: 0 14px 30px -14px rgba(246, 179, 40, 0.8); }
 .btn-ghost { border-color: rgba(255, 255, 255, 0.45); color: var(--on-dark); }
 .btn-ghost:hover { border-color: #fff; background: rgba(255, 255, 255, 0.08); }
 .btn-dark { background: var(--ink); color: var(--on-dark); }
@@ -152,6 +156,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
   color: var(--amber); margin-bottom: 20px;
 }
 .hero h1 { color: var(--on-dark); margin-bottom: 24px; }
+.hero h1 strong, .section-dark h2 strong, .form-intro h2 strong { color: var(--amber); }
 .lead { font-size: var(--fs-lead); line-height: 1.6; color: var(--on-dark-muted); max-width: 640px; margin-bottom: 36px; }
 .actions { display: flex; flex-wrap: wrap; gap: 14px; }
 
@@ -170,8 +175,10 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
 .section-dark h2, .section-dark h3 { color: var(--on-dark); }
 .section-head { max-width: 980px; margin-bottom: var(--head-gap); }
 .section-head-center { margin-inline: auto; text-align: center; }
+.section-head-center .section-lead { margin-inline: auto; }
 .section-lead { font-size: var(--fs-lead); color: var(--muted); margin-top: 18px; max-width: 720px; }
-.section-cta { margin-top: var(--head-gap); }
+.section-cta { margin-top: var(--head-gap); display: flex; justify-content: center; }
+.section-cta .btn { font-size: 1.125rem; }
 
 /* marcador da montanha */
 .mt-mark::before, .trigger::before, .why-list li::before, .cert::before, .award::before {
@@ -246,6 +253,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
 }
 
 .h-sub { font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem); letter-spacing: -0.02em; }
+.award strong, .faq summary { font-family: var(--font-display); }
 .awards { display: grid; grid-template-columns: 5fr 7fr; gap: 28px; margin-top: clamp(64px, 7vw, 88px); align-items: stretch; }
 .awards-head { display: flex; flex-direction: column; gap: 24px; }
 .awards-media { flex: 1; border-radius: var(--radius); overflow: hidden; min-height: 280px; }
@@ -321,23 +329,18 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
 .field.is-invalid input, .field.is-invalid select { border-color: #b3261e; }
 .field-error { display: block; font-size: var(--fs-xs); color: #b3261e; margin-top: 6px; }
 
-/* Formulário em etapas: a montanha enche de âmbar conforme a pessoa avança */
-.climb { margin-bottom: 30px; }
-.climb-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.climb-status { display: flex; flex-direction: column; gap: 2px; margin: 0; }
-.climb-count { font-size: var(--fs-xs); color: var(--muted); }
-.climb-status strong { font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
-.climb-peak { position: relative; width: 44px; height: 32px; flex: none; }
+/* Formulário em etapas: uma trilha só, sem contagem de etapas, que termina no cume.
+   Começa com um pouco de progresso e avança rápido, para a pessoa sentir que falta pouco. */
+.climb { margin-bottom: 28px; }
+.climb-status { font-family: var(--font-display); font-size: var(--fs-sm); font-weight: 600; color: var(--ink); margin-bottom: 10px; }
+.climb-status:empty { display: none; }
+.climb-row { display: flex; align-items: center; gap: 14px; }
+.climb-bar { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.climb-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--amber-grad); transition: width 0.7s var(--ease); }
+.climb-peak { position: relative; width: 36px; height: 26px; flex: none; }
 .peak { position: absolute; inset: 0; width: 100%; height: 100%; }
 .peak-base { fill: var(--surface-2); }
 .peak-fill { fill: var(--amber); clip-path: inset(100% 0 0 0); transition: clip-path 0.7s var(--ease); }
-.climb-track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.climb-bar { display: block; height: 5px; border-radius: 99px; background: var(--surface-2); position: relative; overflow: hidden; }
-.climb-bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--amber); transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease); }
-.climb-track .is-current .climb-bar { background: var(--ink); }
-.climb-track .is-done .climb-bar::after { transform: scaleX(1); }
-.climb-name { display: block; margin-top: 8px; font-size: var(--fs-xs); color: var(--muted); transition: color 0.3s; }
-.climb-track .is-current .climb-name, .climb-track .is-done .climb-name { color: var(--ink); font-weight: 600; }
 
 .form-step { border: 0; padding: 0; margin: 0; min-width: 0; }
 .step-title { font-size: var(--fs-h3); line-height: 1.25; letter-spacing: -0.015em; color: var(--ink); margin-bottom: 22px; outline: none; }
@@ -453,6 +456,7 @@ html:not(.js) .form-step + .form-step { margin-top: 36px; }
 
 @media (max-width: 900px) {
   .nav { display: none; }
+  .br-lg { display: none; }
   .header-row { justify-content: space-between; }
   .proof-list { justify-content: flex-start; }
   .proof-list li { flex: 1 1 calc(33% - 28px); }
@@ -493,9 +497,8 @@ html:not(.js) .form-step + .form-step { margin-top: 36px; }
   .faq details { padding: 0 20px; }
   .faq summary { padding: 20px 52px 20px 0; }
   .faq-a p { padding: 0 0 22px; }
-  .section-cta .btn { width: 100%; }
+  .section-cta .btn { width: 100%; font-size: 1rem; }
   .lead-form { border-radius: 22px; }
-  .climb-name { display: none; }
   .step-actions .btn-outline { padding: 0 18px; }
   .footer-info { grid-template-columns: 1fr 1fr; justify-content: stretch; }
 }

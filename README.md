@@ -17,13 +17,13 @@ Segue as seções da copy, na ordem:
 5. Como funciona (6 etapas)
 6. Estrutura, certificações, reconhecimentos e clientes
 7. Dúvidas (FAQ)
-8. Formulário de diagnóstico em 5 etapas (Contato → Frente → Ambiente → Motivo → Empresa), com barra de progresso e o símbolo da montanha enchendo de âmbar a cada etapa
+8. Formulário de diagnóstico em 5 etapas (Contato → Frente → Ambiente → Motivo → Empresa). A pessoa não vê a contagem nem os nomes das etapas: só uma trilha que termina no símbolo da montanha, que já começa em 20% e avança rápido (50%, 68%, 84%, 94%), com "Quase lá" perto do fim
 9. Rodapé com contatos e CNPJ
 
 ## Arquivos
 
 - `index.html`: a página
-- `assets/css/style.css`: estilos (Poppins, âmbar #F6B328, tinta #101820)
+- `assets/css/style.css`: estilos (Figtree nos títulos, regular com destaques em bold; Poppins no texto e nos botões; botões em degradê âmbar #F6B328 → #FFDD97; tinta #101820)
 - `assets/js/main.js`: cabeçalho, animações de entrada, FAQ, CTAs que pré-marcam a frente no formulário, máscara de telefone e validação
 - `assets/img/`: imagens do site da Everest convertidas para WebP
 

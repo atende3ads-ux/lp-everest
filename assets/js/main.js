@@ -45,10 +45,12 @@
   const form = document.getElementById('lead-form');
   const steps = [...form.querySelectorAll('.form-step')];
   const total = steps.length;
-  const trackItems = [...form.querySelectorAll('.climb-track li')];
-  const countEl = form.querySelector('[data-climb-count]');
-  const labelEl = form.querySelector('[data-climb-label]');
+  const statusEl = form.querySelector('[data-climb-status]');
+  const fill = form.querySelector('[data-climb-fill]');
   const peakFill = form.querySelector('[data-peak-fill]');
+  /* Progresso mostrado: já começa andado e acelera no início, sem revelar quantas etapas faltam */
+  const progress = [0.2, 0.5, 0.68, 0.84, 0.94];
+  const cheers = ['', '', '', 'Quase lá', 'Falta só isto'];
   const greet = form.querySelector('[data-greet]');
   let current = 0;
   let contactSent = '';
@@ -59,16 +61,13 @@
     window.dataLayer.push({ event, etapa, nome_etapa: steps[etapa - 1] ? steps[etapa - 1].dataset.label : '' });
   };
 
-  /* A montanha enche conforme a pessoa sobe: 1/6 na primeira etapa, cheia ao enviar */
+  /* A trilha e a montanha enchem juntas conforme a pessoa sobe */
   const render = () => {
     steps.forEach((s, i) => s.classList.toggle('is-current', i === current));
-    trackItems.forEach((li, i) => {
-      li.classList.toggle('is-done', i < current);
-      li.classList.toggle('is-current', i === current);
-    });
-    countEl.textContent = current === total - 1 ? `Etapa ${total} de ${total} · última` : `Etapa ${current + 1} de ${total}`;
-    labelEl.textContent = steps[current].dataset.label;
-    peakFill.style.clipPath = `inset(${100 - ((current + 1) / (total + 1)) * 100}% 0 0 0)`;
+    const p = progress[current] ?? 1;
+    fill.style.width = `${p * 100}%`;
+    peakFill.style.clipPath = `inset(${100 - p * 100}% 0 0 0)`;
+    statusEl.textContent = cheers[current] || '';
   };
 
   const go = (n) => {
