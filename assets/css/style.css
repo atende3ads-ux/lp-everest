@@ -181,7 +181,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
 .section-cta .btn { font-size: 1.125rem; }
 
 /* marcador da montanha */
-.mt-mark::before, .trigger::before, .why-list li::before, .cert::before, .award::before {
+.mt-mark::before, .trigger::before, .why-list li::before, .cert-item::before {
   content: ""; display: block; width: 32px; height: 23px; background: var(--amber);
   -webkit-mask: var(--mt-mask) no-repeat center / contain; mask: var(--mt-mask) no-repeat center / contain;
 }
@@ -237,14 +237,30 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
 .step p { color: var(--muted); }
 
 /* Seção 06 */
-.infra { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
-.infra-media { display: flex; flex-direction: column; }
-.infra-media img { width: 100%; flex: 1; object-fit: cover; border-radius: var(--radius); min-height: 340px; }
-.infra-media figcaption { font-size: var(--fs-sm); color: var(--muted); padding: 14px 4px 0; }
-.certs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-content: stretch; }
-.cert { background: var(--paper); border-radius: var(--radius); padding: 30px 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; min-height: 170px; }
-.cert h3 { font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem); letter-spacing: -0.02em; }
-.cert-wide { grid-column: 1 / -1; }
+.infra-card {
+  display: grid; grid-template-columns: 1.15fr 1fr; align-items: stretch;
+  background: var(--paper); border-radius: var(--radius); overflow: hidden;
+}
+.infra-media { position: relative; margin: 0; min-height: 440px; }
+.infra-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.infra-media figcaption {
+  position: absolute; left: 20px; bottom: 20px; max-width: calc(100% - 40px);
+  padding: 8px 16px; border-radius: 999px; background: rgba(11, 17, 23, 0.72);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  font-size: var(--fs-xs); font-weight: 500; color: var(--on-dark);
+}
+.infra-body { padding: clamp(28px, 4vw, 48px); display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+.infra-body h3 { font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem); letter-spacing: -0.02em; }
+.infra-card + .infra-card { margin-top: 20px; }
+.infra-card-flip { grid-template-columns: 1fr 1.15fr; }
+.infra-card-flip .infra-media { order: 2; }
+.infra-media-awards img { object-position: center 35%; }
+.cert-list { list-style: none; display: grid; gap: 26px; }
+.cert-item { display: grid; grid-template-columns: 32px 1fr; gap: 18px; align-items: start; }
+.cert-item::before { margin-top: 4px; }
+.cert-item strong { display: block; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); }
+.cert-item span { display: block; color: var(--muted); margin-top: 4px; }
+.cert-item .checks { margin-top: 14px; }
 .checks { list-style: none; display: grid; gap: 10px; margin-top: 16px; }
 .checks li { position: relative; padding-left: 30px; color: var(--text); }
 .checks li::before {
@@ -253,16 +269,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
 }
 
 .h-sub { font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem); letter-spacing: -0.02em; }
-.award strong, .faq summary { font-family: var(--font-display); }
-.awards { display: grid; grid-template-columns: 5fr 7fr; gap: 28px; margin-top: clamp(64px, 7vw, 88px); align-items: stretch; }
-.awards-head { display: flex; flex-direction: column; gap: 24px; }
-.awards-media { flex: 1; border-radius: var(--radius); overflow: hidden; min-height: 280px; }
-.awards-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
-.award-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-.award { background: var(--paper); border-radius: var(--radius); padding: 30px 30px 32px; display: flex; flex-direction: column; gap: 6px; }
-.award::before { margin-bottom: 22px; }
-.award strong { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; color: var(--ink); letter-spacing: -0.01em; }
-.award span { color: var(--muted); }
+.faq summary { font-family: var(--font-display); }
 
 .clients { margin-top: clamp(64px, 7vw, 88px); }
 .clients .h-sub { margin-bottom: 20px; }
@@ -445,8 +452,9 @@ html:not(.js) .form-step + .form-step { margin-top: 36px; }
   .nav { gap: 22px; }
   .why { grid-template-columns: 1fr; gap: 44px; }
   .why-media { min-height: 0; aspect-ratio: 16 / 8; }
-  .infra, .awards { grid-template-columns: 1fr; }
-  .awards-media { aspect-ratio: 16 / 9; min-height: 0; }
+  .infra-card, .infra-card-flip { grid-template-columns: 1fr; }
+  .infra-card-flip .infra-media { order: 0; }
+  .infra-media { min-height: 0; aspect-ratio: 16 / 9; }
   .form-grid { grid-template-columns: 1fr; gap: 44px; }
   .form-intro { position: static; }
   .steps { grid-template-columns: repeat(2, 1fr); }
@@ -482,7 +490,7 @@ html:not(.js) .form-step + .form-step { margin-top: 36px; }
   .proof-list .glyph { margin-top: 3px; }
   .proof-list li:first-child { grid-column: 1 / -1; }
 
-  .triggers, .solutions, .why-list, .steps, .certs, .award-list, .field-grid { grid-template-columns: 1fr; }
+  .triggers, .solutions, .why-list, .steps, .field-grid { grid-template-columns: 1fr; }
   .trigger { padding: 28px 26px 30px; }
   .trigger::before { margin-bottom: 22px; }
   .solution-body { padding: 26px 24px 28px; }
@@ -491,9 +499,14 @@ html:not(.js) .form-step + .form-step { margin-top: 36px; }
   .why-list { gap: 32px; }
   .step { padding: 26px 24px 28px; }
   .step-num { width: 46px; height: 46px; margin-bottom: 20px; }
-  .cert { min-height: 0; padding: 26px 24px; gap: 20px; }
-  .infra-media img { min-height: 0; aspect-ratio: 4 / 3; }
-  .award { padding: 26px 24px 28px; }
+  .infra-media { aspect-ratio: auto; min-height: 0; }
+  .infra-media img { position: static; height: auto; aspect-ratio: 4 / 3; }
+  .infra-media figcaption {
+    position: static; max-width: none; padding: 14px 24px 0; border-radius: 0;
+    background: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--muted); font-weight: 400;
+  }
+  .infra-body { padding-top: 22px; }
+  .cert-item { gap: 14px; }
   .faq details { padding: 0 20px; }
   .faq summary { padding: 20px 52px 20px 0; }
   .faq-a p { padding: 0 0 22px; }
