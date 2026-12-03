@@ -17,7 +17,7 @@ Segue as seções da copy, na ordem:
 5. Como funciona (6 etapas)
 6. Estrutura, certificações, reconhecimentos e clientes
 7. Dúvidas (FAQ)
-8. Formulário de diagnóstico
+8. Formulário de diagnóstico em 5 etapas (Contato → Frente → Ambiente → Motivo → Empresa), com barra de progresso e o símbolo da montanha enchendo de âmbar a cada etapa
 9. Rodapé com contatos e CNPJ
 
 ## Arquivos
@@ -29,7 +29,10 @@ Segue as seções da copy, na ordem:
 
 ## Pendências antes de publicar
 
-- **Formulário sem integração.** Ao enviar, ele valida, dispara o evento `everest:lead` na página e mostra a mensagem de sucesso. Falta ligar ao CRM ou e-mail de destino.
+- **Formulário sem integração.** Falta ligar ao CRM ou e-mail de destino. Os pontos de ligação já existem:
+  - `everest:lead-contato` (evento na `window`): sai assim que a pessoa conclui a etapa 1, com nome, empresa, e-mail e telefone. Serve para guardar o lead mesmo que ela não termine as outras etapas.
+  - `everest:lead` (evento na `window`): sai no envio final, com todos os campos.
+  - `dataLayer`: `lead_etapa` a cada etapa concluída (com `etapa` e `nome_etapa`) e `lead_enviado` no final, sem dados pessoais, para montar o funil no GTM/GA4.
 - **Logos, selos e troféus:** inserir só os de uso autorizado (a copy pede isso). Hoje as certificações e prêmios aparecem em texto.
 - **Clientes:** espaço reservado para depoimentos e cases autorizados.
 - **Faixas de faturamento** do formulário são exemplo; confirmar com a Everest.

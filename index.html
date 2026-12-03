@@ -395,86 +395,129 @@
 
         <form class="lead-form reveal" id="lead-form" novalidate>
           <div class="form-state" data-form-fields>
-            <div class="field-grid">
-              <div class="field">
-                <label for="nome">Nome</label>
-                <input id="nome" name="nome" type="text" autocomplete="name" required>
+            <div class="climb" data-climb>
+              <div class="climb-head">
+                <p class="climb-status" aria-live="polite">
+                  <span class="climb-count" data-climb-count>Etapa 1 de 5</span>
+                  <strong data-climb-label>Contato</strong>
+                </p>
+                <span class="climb-peak" aria-hidden="true">
+                  <svg class="peak peak-base"><use href="#mt"/></svg>
+                  <svg class="peak peak-fill" data-peak-fill><use href="#mt"/></svg>
+                </span>
               </div>
-              <div class="field">
-                <label for="empresa">Empresa</label>
-                <input id="empresa" name="empresa" type="text" autocomplete="organization" required>
+              <ol class="climb-track" aria-hidden="true">
+                <li class="is-current"><span class="climb-bar"></span><span class="climb-name">Contato</span></li>
+                <li><span class="climb-bar"></span><span class="climb-name">Frente</span></li>
+                <li><span class="climb-bar"></span><span class="climb-name">Ambiente</span></li>
+                <li><span class="climb-bar"></span><span class="climb-name">Motivo</span></li>
+                <li><span class="climb-bar"></span><span class="climb-name">Empresa</span></li>
+              </ol>
+            </div>
+
+            <div class="form-step is-current" data-step="1" data-label="Contato" role="group" aria-labelledby="step1-title">
+              <h3 class="step-title" id="step1-title" tabindex="-1">Comece pelos seus dados de contato</h3>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="nome">Nome</label>
+                  <input id="nome" name="nome" type="text" autocomplete="name" required>
+                </div>
+                <div class="field">
+                  <label for="empresa">Empresa</label>
+                  <input id="empresa" name="empresa" type="text" autocomplete="organization" required>
+                </div>
+                <div class="field">
+                  <label for="email">E-mail corporativo</label>
+                  <input id="email" name="email" type="email" autocomplete="email" required>
+                </div>
+                <div class="field">
+                  <label for="telefone">Telefone / WhatsApp</label>
+                  <input id="telefone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000" required>
+                </div>
               </div>
+              <div class="step-actions">
+                <button class="btn btn-amber btn-block" type="button" data-next>Continuar</button>
+              </div>
+              <p class="form-note">São 5 etapas rápidas. Seus dados serão usados pela Everest Digital para retornar o contato sobre esta solicitação.</p>
+            </div>
+
+            <div class="form-step" data-step="2" data-label="Frente" role="group" aria-labelledby="step2-title">
+              <h3 class="step-title" id="step2-title" tabindex="-1">Qual frente você quer avaliar?</h3>
+              <p class="step-hint" data-greet>Pode marcar mais de uma.</p>
+              <div class="options" data-group="frente">
+                <label class="option"><input type="checkbox" name="frente" value="Cloud Computing"><span class="option-box"><span>Cloud Computing</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="frente" value="Serviços Gerenciados"><span class="option-box"><span>Serviços Gerenciados</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="frente" value="Observabilidade e Monitoramento"><span class="option-box"><span>Observabilidade e Monitoramento</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="frente" value="Inteligência Artificial"><span class="option-box"><span>Inteligência Artificial</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="frente" value="Outro"><span class="option-box"><span>Outro</span><span class="option-mark" aria-hidden="true"></span></span></label>
+              </div>
+              <div class="step-actions">
+                <button class="btn btn-outline" type="button" data-back>Voltar</button>
+                <button class="btn btn-amber" type="button" data-next>Continuar</button>
+              </div>
+            </div>
+
+            <div class="form-step" data-step="3" data-label="Ambiente" role="group" aria-labelledby="step3-title">
+              <h3 class="step-title" id="step3-title" tabindex="-1">Onde seu ambiente roda hoje?</h3>
+              <p class="step-hint">Pode marcar mais de uma.</p>
+              <div class="options" data-group="ambiente">
+                <label class="option"><input type="checkbox" name="ambiente" value="AWS"><span class="option-box"><span>AWS</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="ambiente" value="Azure"><span class="option-box"><span>Azure</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="ambiente" value="Google Cloud"><span class="option-box"><span>Google Cloud</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="ambiente" value="VMware"><span class="option-box"><span>VMware</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="ambiente" value="Data Center próprio"><span class="option-box"><span>Data Center próprio</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="ambiente" value="Colocation"><span class="option-box"><span>Colocation</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="ambiente" value="Outro"><span class="option-box"><span>Outro</span><span class="option-mark" aria-hidden="true"></span></span></label>
+              </div>
+              <div class="step-actions">
+                <button class="btn btn-outline" type="button" data-back>Voltar</button>
+                <button class="btn btn-amber" type="button" data-next>Continuar</button>
+              </div>
+            </div>
+
+            <div class="form-step" data-step="4" data-label="Motivo" role="group" aria-labelledby="step4-title">
+              <h3 class="step-title" id="step4-title" tabindex="-1">O que motivou o contato?</h3>
+              <p class="step-hint">Pode marcar mais de uma.</p>
+              <div class="options" data-group="motivo">
+                <label class="option"><input type="checkbox" name="motivo" value="Custo"><span class="option-box"><span>Custo</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="motivo" value="Disponibilidade / incidente"><span class="option-box"><span>Disponibilidade / incidente</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="motivo" value="Fim ou renovação de contrato"><span class="option-box"><span>Fim ou renovação de contrato</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="motivo" value="Renovação VMware"><span class="option-box"><span>Renovação VMware</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="motivo" value="Auditoria / compliance"><span class="option-box"><span>Auditoria / compliance</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="motivo" value="Expansão do ambiente"><span class="option-box"><span>Expansão do ambiente</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                <label class="option"><input type="checkbox" name="motivo" value="Outro"><span class="option-box"><span>Outro</span><span class="option-mark" aria-hidden="true"></span></span></label>
+              </div>
+              <div class="step-actions">
+                <button class="btn btn-outline" type="button" data-back>Voltar</button>
+                <button class="btn btn-amber" type="button" data-next>Continuar</button>
+              </div>
+            </div>
+
+            <div class="form-step" data-step="5" data-label="Empresa" role="group" aria-labelledby="step5-title">
+              <h3 class="step-title" id="step5-title" tabindex="-1">Para fechar, um pouco sobre você e a empresa</h3>
               <div class="field">
                 <label for="cargo">Cargo</label>
                 <input id="cargo" name="cargo" type="text" autocomplete="organization-title" required>
               </div>
+              <div class="field-group">
+                <p class="field-group-label" id="faturamento-label">Faixa de faturamento anual</p>
+                <div class="options options-radio" data-group="faturamento" role="radiogroup" aria-labelledby="faturamento-label">
+                  <label class="option"><input type="radio" name="faturamento" value="Até R$ 50 milhões por ano"><span class="option-box"><span>Até R$ 50 milhões</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                  <label class="option"><input type="radio" name="faturamento" value="De R$ 50 milhões a R$ 300 milhões por ano"><span class="option-box"><span>R$ 50 a 300 milhões</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                  <label class="option"><input type="radio" name="faturamento" value="De R$ 300 milhões a R$ 1 bilhão por ano"><span class="option-box"><span>R$ 300 milhões a 1 bilhão</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                  <label class="option"><input type="radio" name="faturamento" value="Acima de R$ 1 bilhão por ano"><span class="option-box"><span>Acima de R$ 1 bilhão</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                  <label class="option option-wide"><input type="radio" name="faturamento" value="Prefiro não informar"><span class="option-box"><span>Prefiro não informar</span><span class="option-mark" aria-hidden="true"></span></span></label>
+                </div>
+              </div>
               <div class="field">
-                <label for="email">E-mail corporativo</label>
-                <input id="email" name="email" type="email" autocomplete="email" required>
+                <label for="cenario">Conte brevemente o cenário <span class="optional">(opcional)</span></label>
+                <textarea id="cenario" name="cenario" rows="3"></textarea>
               </div>
-              <div class="field field-full">
-                <label for="telefone">Telefone / WhatsApp</label>
-                <input id="telefone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000" required>
-              </div>
-            </div>
-
-            <fieldset class="chips-field">
-              <legend>Qual frente você quer avaliar?</legend>
-              <div class="chips">
-                <label class="chip"><input type="checkbox" name="frente" value="Cloud Computing"><span>Cloud Computing</span></label>
-                <label class="chip"><input type="checkbox" name="frente" value="Serviços Gerenciados"><span>Serviços Gerenciados</span></label>
-                <label class="chip"><input type="checkbox" name="frente" value="Observabilidade e Monitoramento"><span>Observabilidade e Monitoramento</span></label>
-                <label class="chip"><input type="checkbox" name="frente" value="Inteligência Artificial"><span>Inteligência Artificial</span></label>
-                <label class="chip"><input type="checkbox" name="frente" value="Outro"><span>Outro</span></label>
-              </div>
-            </fieldset>
-
-            <fieldset class="chips-field">
-              <legend>Onde seu ambiente roda hoje?</legend>
-              <div class="chips">
-                <label class="chip"><input type="checkbox" name="ambiente" value="AWS"><span>AWS</span></label>
-                <label class="chip"><input type="checkbox" name="ambiente" value="Azure"><span>Azure</span></label>
-                <label class="chip"><input type="checkbox" name="ambiente" value="Google Cloud"><span>Google Cloud</span></label>
-                <label class="chip"><input type="checkbox" name="ambiente" value="VMware"><span>VMware</span></label>
-                <label class="chip"><input type="checkbox" name="ambiente" value="Data Center próprio"><span>Data Center próprio</span></label>
-                <label class="chip"><input type="checkbox" name="ambiente" value="Colocation"><span>Colocation</span></label>
-                <label class="chip"><input type="checkbox" name="ambiente" value="Outro"><span>Outro</span></label>
-              </div>
-            </fieldset>
-
-            <fieldset class="chips-field">
-              <legend>O que motivou o contato?</legend>
-              <div class="chips">
-                <label class="chip"><input type="checkbox" name="motivo" value="Custo"><span>Custo</span></label>
-                <label class="chip"><input type="checkbox" name="motivo" value="Disponibilidade / incidente"><span>Disponibilidade / incidente</span></label>
-                <label class="chip"><input type="checkbox" name="motivo" value="Fim ou renovação de contrato"><span>Fim ou renovação de contrato</span></label>
-                <label class="chip"><input type="checkbox" name="motivo" value="Renovação VMware"><span>Renovação VMware</span></label>
-                <label class="chip"><input type="checkbox" name="motivo" value="Auditoria / compliance"><span>Auditoria / compliance</span></label>
-                <label class="chip"><input type="checkbox" name="motivo" value="Expansão do ambiente"><span>Expansão do ambiente</span></label>
-                <label class="chip"><input type="checkbox" name="motivo" value="Outro"><span>Outro</span></label>
-              </div>
-            </fieldset>
-
-            <div class="field-grid">
-              <div class="field field-full">
-                <label for="faturamento">Faixa de faturamento</label>
-                <select id="faturamento" name="faturamento" required>
-                  <option value="">Selecione</option>
-                  <option>Até R$ 50 milhões por ano</option>
-                  <option>De R$ 50 milhões a R$ 300 milhões por ano</option>
-                  <option>De R$ 300 milhões a R$ 1 bilhão por ano</option>
-                  <option>Acima de R$ 1 bilhão por ano</option>
-                  <option>Prefiro não informar</option>
-                </select>
-              </div>
-              <div class="field field-full">
-                <label for="cenario">Conte brevemente o cenário</label>
-                <textarea id="cenario" name="cenario" rows="4"></textarea>
+              <div class="step-actions">
+                <button class="btn btn-outline" type="button" data-back>Voltar</button>
+                <button class="btn btn-amber" type="submit">Solicitar diagnóstico do ambiente</button>
               </div>
             </div>
-
-            <button class="btn btn-amber btn-block" type="submit">Solicitar diagnóstico do ambiente</button>
-            <p class="form-note">Seus dados serão usados pela Everest Digital para retornar o contato sobre esta solicitação.</p>
           </div>
           <div class="form-success" data-form-success hidden tabindex="-1">
             <svg class="glyph glyph-lg" aria-hidden="true"><use href="#mt"/></svg>
