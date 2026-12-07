@@ -10,7 +10,7 @@ A página tem `noindex, nofollow` e não aparece em buscadores.
 
 Segue as seções da copy, na ordem:
 
-1. Hero Everest Cloud, com as 5 provas (Tier III, capital nacional, dados no Brasil, 24x7, Grupo Soluti)
+1. Hero Everest Cloud, com as 4 provas (Tier III, capital nacional, dados no Brasil, 24x7)
 2. Quando rever a infraestrutura (4 gatilhos)
 3. Soluções (Cloud, Serviços Gerenciados, Observabilidade, IA), cada uma com o seu CTA
 4. Diferenciais (6)
@@ -23,7 +23,7 @@ Segue as seções da copy, na ordem:
 ## Arquivos
 
 - `index.html`: a página
-- `assets/css/style.css`: estilos (Figtree nos títulos, regular com destaques em bold; Poppins no texto e nos botões; botões em degradê âmbar #F6B328 → #FFDD97; tinta #101820)
+- `assets/css/style.css`: estilos (Figtree nos títulos, regular com destaques em bold; Poppins no texto e nos botões; botões em âmbar sólido #F6B328; ícones de linha por tópico; tinta #101820)
 - `assets/js/main.js`: cabeçalho, animações de entrada, FAQ, CTAs que pré-marcam a frente no formulário, máscara de telefone e validação
 - `assets/img/`: imagens do site da Everest convertidas para WebP
 

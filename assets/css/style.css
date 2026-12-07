@@ -37,9 +37,7 @@
   --fs-xs: 0.8125rem;
 
   --font-display: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --amber-grad: linear-gradient(80deg, #f6b328 0%, #ffdd97 100%);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --mt-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 723'%3E%3Cpath fill-rule='evenodd' d='M0 723 L387 0 L558 318 L669 110 L999 723 L693 723 L385 150 L118 650 L458 650 L420 723 Z M669 257 L597 390 L736 650 L881 650 Z'/%3E%3C/svg%3E");
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -86,6 +84,11 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
 .glyph { display: inline-block; width: 22px; height: 16px; fill: var(--amber); flex: none; }
 .glyph-lg { width: 64px; height: 46px; }
 
+/* Ícones de linha: um por assunto. O símbolo da montanha fica só na logo e nos momentos de marca. */
+.ico { display: block; width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ico-lg { width: 32px; height: 32px; stroke-width: 1.5; }
+.chip { display: grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: 16px; background: var(--amber); color: var(--ink); }
+
 /* ---------- Botões ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -97,8 +100,8 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
 }
 .btn:hover { transform: translateY(-2px); }
 .btn:active { transform: translateY(0); }
-.btn-amber { background: var(--amber-grad); color: var(--ink); }
-.btn-amber:hover { background: linear-gradient(80deg, #f8bd3f 0%, #ffe6b3 100%); box-shadow: 0 14px 30px -14px rgba(246, 179, 40, 0.8); }
+.btn-amber { background-color: var(--amber); border-color: var(--amber); color: var(--ink); }
+.btn-amber:hover { background-color: var(--amber-hover); border-color: var(--amber-hover); box-shadow: 0 14px 30px -14px rgba(246, 179, 40, 0.8); }
 .btn-ghost { border-color: rgba(255, 255, 255, 0.45); color: var(--on-dark); }
 .btn-ghost:hover { border-color: #fff; background: rgba(255, 255, 255, 0.08); }
 .btn-dark { background: var(--ink); color: var(--on-dark); }
@@ -116,7 +119,13 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
 .site-header.is-solid { background: var(--ink); }
 .header-row { display: flex; align-items: center; gap: 32px; height: 80px; }
 .brand { display: block; flex: none; }
-.brand img { height: 32px; width: auto; filter: brightness(0) invert(1); }
+/* Logo na versão original: símbolo âmbar e logotipo branco, recortados do mesmo PNG. */
+.brand-logo {
+  display: block; height: 32px; aspect-ratio: 530 / 95;
+  background: linear-gradient(90deg, var(--amber) 0 30%, #fff 30% 100%);
+  -webkit-mask: url("../img/logo-everest-digital.png") center / contain no-repeat;
+  mask: url("../img/logo-everest-digital.png") center / contain no-repeat;
+}
 .nav { display: flex; gap: 32px; margin-left: auto; }
 .nav a {
   color: rgba(255, 255, 255, 0.86); text-decoration: none; font-size: var(--fs-sm); font-weight: 500;
@@ -166,7 +175,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
   padding-top: 24px; padding-bottom: 24px;
 }
 .proof-list li { display: flex; align-items: center; gap: 10px; font-size: var(--fs-sm); font-weight: 500; color: rgba(255, 255, 255, 0.92); }
-.proof-list .glyph { width: 20px; height: 15px; }
+.proof-list .ico { width: 20px; height: 20px; color: var(--amber); }
 
 /* ---------- Seções ---------- */
 .section { padding: var(--sec) 0; position: relative; }
@@ -180,19 +189,13 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
 .section-cta { margin-top: var(--head-gap); display: flex; justify-content: center; }
 .section-cta .btn { font-size: 1.125rem; }
 
-/* marcador da montanha */
-.mt-mark::before, .trigger::before, .why-list li::before, .cert-item::before {
-  content: ""; display: block; width: 32px; height: 23px; background: var(--amber);
-  -webkit-mask: var(--mt-mask) no-repeat center / contain; mask: var(--mt-mask) no-repeat center / contain;
-}
-
 /* Seção 02 */
 .triggers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
 .trigger {
   background: var(--surface); border-radius: var(--radius); padding: 36px 36px 40px;
   transition: background-color 0.3s, transform 0.3s var(--ease);
 }
-.trigger::before { margin-bottom: 28px; }
+.trigger .chip { margin-bottom: 28px; }
 .trigger:hover { background: var(--surface-2); }
 .trigger h3 { margin-bottom: 12px; }
 .trigger p { color: var(--muted); }
@@ -221,7 +224,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
 .why-media { border-radius: var(--radius); overflow: hidden; min-height: 440px; background: var(--ink-2); }
 .why-media img { width: 100%; height: 100%; object-fit: cover; }
 .why-list { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px 44px; align-content: center; }
-.why-list li::before { width: 28px; height: 20px; margin-bottom: 18px; }
+.why-list .ico { color: var(--amber); margin-bottom: 18px; }
 .why-list h3 { margin-bottom: 8px; }
 .why-list p { color: var(--on-dark-muted); }
 
@@ -256,8 +259,10 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
 .infra-card-flip .infra-media { order: 2; }
 .infra-media-awards img { object-position: center 35%; }
 .cert-list { list-style: none; display: grid; gap: 26px; }
-.cert-item { display: grid; grid-template-columns: 32px 1fr; gap: 18px; align-items: start; }
-.cert-item::before { margin-top: 4px; }
+.cert-item { display: grid; grid-template-columns: 44px 1fr; gap: 18px; align-items: start; }
+.cert-item .chip { width: 44px; height: 44px; border-radius: 14px; }
+.cert-item .chip .ico { width: 22px; height: 22px; }
+.cert-list-compact { gap: 20px; }
 .cert-item strong { display: block; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); }
 .cert-item span { display: block; color: var(--muted); margin-top: 4px; }
 .cert-item .checks { margin-top: 14px; }
@@ -343,7 +348,7 @@ h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.3; letter-spacing
 .climb-status:empty { display: none; }
 .climb-row { display: flex; align-items: center; gap: 14px; }
 .climb-bar { flex: 1; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
-.climb-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--amber-grad); transition: width 0.7s var(--ease); }
+.climb-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--amber); transition: width 0.7s var(--ease); }
 .climb-peak { position: relative; width: 36px; height: 26px; flex: none; }
 .peak { position: absolute; inset: 0; width: 100%; height: 100%; }
 .peak-base { fill: var(--surface-2); }
@@ -409,7 +414,7 @@ html:not(.js) .form-step + .form-step { margin-top: 36px; }
 /* ---------- Rodapé ---------- */
 .site-footer { background: var(--ink); color: var(--on-dark-muted); padding: 72px 0 32px; }
 .footer-grid { display: grid; grid-template-columns: 4fr 8fr; gap: 40px; align-items: start; }
-.footer-brand img { height: 36px; width: auto; filter: brightness(0) invert(1); }
+.footer-brand .brand-logo { height: 36px; }
 .footer-brand p { margin-top: 14px; font-size: var(--fs-sm); }
 .footer-info { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 24px 40px; margin: 0; }
 .footer-info dd { white-space: nowrap; }
@@ -434,7 +439,6 @@ html:not(.js) .form-step + .form-step { margin-top: 36px; }
 .proof-list li:nth-child(2) { animation-delay: 0.68s; }
 .proof-list li:nth-child(3) { animation-delay: 0.76s; }
 .proof-list li:nth-child(4) { animation-delay: 0.84s; }
-.proof-list li:nth-child(5) { animation-delay: 0.92s; }
 
 .js .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.75s var(--ease), transform 0.75s var(--ease); transition-delay: var(--d, 0ms); }
 .js .reveal.is-in { opacity: 1; transform: none; }
@@ -467,13 +471,13 @@ html:not(.js) .form-step + .form-step { margin-top: 36px; }
   .br-lg { display: none; }
   .header-row { justify-content: space-between; }
   .proof-list { justify-content: flex-start; }
-  .proof-list li { flex: 1 1 calc(33% - 28px); }
+  .proof-list li { flex: 1 1 calc(50% - 28px); }
 }
 
 @media (max-width: 760px) {
   :root { --gutter: 20px; --radius: 20px; }
   .header-row { height: 68px; gap: 12px; }
-  .brand img { height: 22px; }
+  .brand .brand-logo { height: 22px; }
   .btn-sm { min-height: 40px; padding: 0 16px; }
   .site-header .btn-sm { padding: 0 14px; font-size: .8125rem; white-space: nowrap; }
   .btn { padding: 0 20px; font-size: var(--fs-sm); }
@@ -487,12 +491,11 @@ html:not(.js) .form-step + .form-step { margin-top: 36px; }
   .actions .btn { width: 100%; }
   .proof-list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; padding-top: 22px; padding-bottom: 26px; }
   .proof-list li { align-items: flex-start; }
-  .proof-list .glyph { margin-top: 3px; }
-  .proof-list li:first-child { grid-column: 1 / -1; }
+  .proof-list .ico { margin-top: 1px; }
 
   .triggers, .solutions, .why-list, .steps, .field-grid { grid-template-columns: 1fr; }
   .trigger { padding: 28px 26px 30px; }
-  .trigger::before { margin-bottom: 22px; }
+  .trigger .chip { margin-bottom: 22px; }
   .solution-body { padding: 26px 24px 28px; }
   .solution .btn { align-self: stretch; }
   .why-media { aspect-ratio: 4 / 3; }
@@ -524,6 +527,6 @@ html:not(.js) .form-step + .form-step { margin-top: 36px; }
 
 @media (max-width: 360px) {
   .header-row { gap: 8px; }
-  .brand img { height: 20px; }
+  .brand .brand-logo { height: 20px; }
   .site-header .btn-sm { padding: 0 12px; font-size: .75rem; }
 }
