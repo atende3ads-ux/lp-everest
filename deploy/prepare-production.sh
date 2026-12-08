@@ -27,6 +27,9 @@ awk '
     print
     next
   }
+  /<script src="assets\/js\/main.js\?v=4" defer><\/script>/ {
+    print "  <script src=\"assets/js/consent.js?v=1\" defer></script>"
+  }
   { print }
 ' "$index_file" > "$tmp_file"
 /bin/chmod 644 "$tmp_file"

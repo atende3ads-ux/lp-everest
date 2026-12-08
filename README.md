@@ -25,7 +25,10 @@ Segue as seções da copy, na ordem:
 - `index.html`: a página
 - `assets/css/style.css`: estilos (Figtree nos títulos, regular com destaques em bold; Poppins no texto e nos botões; botões em âmbar sólido #F6B328; ícones de linha por tópico; tinta #101820)
 - `assets/js/main.js`: cabeçalho, animações de entrada, FAQ, CTAs que pré-marcam a frente no formulário, máscara de telefone e validação
+- `assets/js/boot.js`: ativa os estilos progressivos sem JavaScript inline
+- `assets/js/consent.js`: preferências de cookies e carregamento do GTM na versão de produção
 - `assets/img/`: imagens do site da Everest convertidas para WebP
+- `assets/fonts/`: Figtree e Poppins servidas localmente, com licenças OFL
 
 ## Publicação preparada
 
@@ -38,6 +41,26 @@ metadados sociais do domínio final. Enquanto o formulário não tiver um destin
 aprovado, a versão de produção mostra os contatos públicos da Everest no lugar
 dos campos e permanece com `noindex, nofollow` e `robots.txt` bloqueando robôs.
 O protótipo de aprovação continua independente.
+
+## GTM, consentimento e segurança
+
+- Contêiner da Everest: `GTM-NZBTZ42G`. Em 08/12/2026, a versão publicada
+  estava vazia, sem tags, gatilhos ou variáveis customizadas.
+- A produção define Consent Mode v2 com estatísticas e marketing negados por
+  padrão. O GTM só é baixado depois que a pessoa permite pelo menos uma dessas
+  categorias. Quem recusa continua usando a LP normalmente. Não há iframe
+  `noscript`, pois ele contornaria a escolha de quem navega sem JavaScript.
+- A escolha é salva no `localStorage` por até 180 dias. O rodapé permite rever
+  a decisão. Ao reduzir uma permissão já concedida, a página recarrega para
+  interromper o contêiner; cookies anteriores podem exigir limpeza pelo navegador.
+- O aviso aponta para as políticas de privacidade e cookies publicadas no site
+  da Everest. A revisão jurídica desses textos e da
+  apresentação das categorias cabe ao responsável pela Everest.
+- A CSP enviada pelo Apache permite somente os recursos usados nesta versão.
+  As fontes são locais e não fazem requisições ao Google Fonts.
+  Antes de publicar tags no GTM, configurar nelas as verificações de
+  consentimento e revisar as origens necessárias na CSP. Tags de terceiros
+  não respeitam automaticamente o Consent Mode do Google.
 
 Para publicar por Git Version Control no cPanel, é preciso ter acesso de escrita
 ao repositório `atende3ads-ux/lp-everest`. Até lá, os arquivos preparados foram

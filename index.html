@@ -8,12 +8,11 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#101820">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/figtree-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-400-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="assets/img/hero-data-center.webp">
-  <link rel="stylesheet" href="assets/css/style.css?v=8">
-  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/style.css?v=9">
+  <script src="assets/js/boot.js"></script>
 </head>
 <body>
   <svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
@@ -605,9 +604,51 @@
     </div>
     <div class="container footer-legal">
       <p>© 2026 Everest Digital. Todos os direitos reservados.</p>
-      <a href="https://everestdigital.com.br/politica-de-privacidade/" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>
+      <div class="footer-legal-links">
+        <a href="https://everestdigital.com.br/politica-de-privacidade/" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>
+        <a href="https://everestdigital.com.br/politica-de-cookies/" target="_blank" rel="noopener noreferrer">Política de Cookies</a>
+        <button type="button" data-consent-open>Preferências de cookies</button>
+      </div>
     </div>
   </footer>
+
+  <aside class="cookie-banner" data-cookie-banner hidden aria-labelledby="cookie-title">
+    <div class="cookie-banner-copy">
+      <h2 id="cookie-title">Sua privacidade na Everest Cloud</h2>
+      <p>Usamos armazenamento necessário para lembrar sua escolha. Com sua autorização, podemos carregar tecnologias de estatísticas e marketing. Você pode recusar ou alterar suas preferências a qualquer momento.</p>
+      <p><a href="https://everestdigital.com.br/politica-de-privacidade/" target="_blank" rel="noopener noreferrer">Política de Privacidade</a> · <a href="https://everestdigital.com.br/politica-de-cookies/" target="_blank" rel="noopener noreferrer">Política de Cookies</a></p>
+    </div>
+    <div class="cookie-banner-actions">
+      <button type="button" class="cookie-button cookie-button-outline" data-consent-reject>Recusar opcionais</button>
+      <button type="button" class="cookie-button cookie-button-outline" data-consent-settings>Personalizar</button>
+      <button type="button" class="cookie-button cookie-button-accept" data-consent-accept>Aceitar todos</button>
+    </div>
+  </aside>
+
+  <dialog class="cookie-dialog" data-consent-dialog aria-labelledby="cookie-dialog-title" aria-describedby="cookie-dialog-description">
+    <div class="cookie-dialog-header">
+      <h2 id="cookie-dialog-title">Preferências de cookies</h2>
+      <button type="button" class="cookie-dialog-close" data-consent-close aria-label="Fechar preferências">×</button>
+    </div>
+    <p id="cookie-dialog-description">Escolha o que pode ser carregado nesta página. Sua escolha fica salva neste navegador por até 6 meses.</p>
+    <div class="cookie-option">
+      <div><strong>Necessários</strong><p>Guardam sua escolha de privacidade e permitem o funcionamento básico da página.</p></div>
+      <span class="cookie-always">Sempre ativos</span>
+    </div>
+    <label class="cookie-option">
+      <span><strong>Estatísticas</strong><span>Permitem medir visitas e entender o uso da página.</span></span>
+      <input type="checkbox" data-consent-analytics>
+    </label>
+    <label class="cookie-option">
+      <span><strong>Marketing</strong><span>Permitem mensurar campanhas e personalizar publicidade.</span></span>
+      <input type="checkbox" data-consent-marketing>
+    </label>
+    <p class="cookie-dialog-note">Ao retirar uma permissão, a página recarrega para interromper o contêiner. Cookies já gravados podem ser removidos nas configurações do navegador.</p>
+    <div class="cookie-dialog-actions">
+      <button type="button" class="cookie-button cookie-button-outline" data-consent-reject>Recusar opcionais</button>
+      <button type="button" class="cookie-button cookie-button-accept" data-consent-save>Salvar preferências</button>
+    </div>
+  </dialog>
 
   <script src="assets/js/main.js?v=4" defer></script>
 </body>
