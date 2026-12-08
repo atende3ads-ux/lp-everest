@@ -60,11 +60,10 @@
 
   const applyChoice = (choice) => {
     updateGoogleConsent(choice);
-    if (choice.analytics || choice.marketing) loadContainer();
   };
 
   const saveChoice = (choice) => {
-    const revoked = loaded && current &&
+    const revoked = current &&
       ((current.analytics && !choice.analytics) || (current.marketing && !choice.marketing));
     try {
       localStorage.setItem(storageKey, JSON.stringify({
@@ -104,4 +103,5 @@
   current = readChoice();
   if (current) applyChoice(current);
   else banner.hidden = false;
+  loadContainer();
 })();

@@ -47,12 +47,13 @@ O protótipo de aprovação continua independente.
 - Contêiner da Everest: `GTM-NZBTZ42G`. Em 08/12/2026, a versão publicada
   estava vazia, sem tags, gatilhos ou variáveis customizadas.
 - A produção define Consent Mode v2 com estatísticas e marketing negados por
-  padrão. O GTM só é baixado depois que a pessoa permite pelo menos uma dessas
-  categorias. Quem recusa continua usando a LP normalmente. Não há iframe
-  `noscript`, pois ele contornaria a escolha de quem navega sem JavaScript.
+  padrão. O contêiner GTM é carregado em toda visita, inclusive antes da escolha
+  e após a recusa. A escolha controla o consentimento informado às tags; novas
+  tags devem respeitá-la. Não há iframe `noscript`.
 - A escolha é salva no `localStorage` por até 180 dias. O rodapé permite rever
   a decisão. Ao reduzir uma permissão já concedida, a página recarrega para
-  interromper o contêiner; cookies anteriores podem exigir limpeza pelo navegador.
+  aplicar o novo estado de consentimento às tags; cookies anteriores podem
+  exigir limpeza pelo navegador.
 - O aviso aponta para as políticas de privacidade e cookies publicadas no site
   da Everest. A revisão jurídica desses textos e da
   apresentação das categorias cabe ao responsável pela Everest.
