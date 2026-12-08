@@ -1,4 +1,4 @@
-# LP Everest Digital · Everest Cloud (protótipo)
+# LP Everest Digital · Everest Cloud
 
 Protótipo para aprovação da landing page "[LP] Everest Digital - Data Center", feito a partir da copy aprovada e da identidade do site everestdigital.com.br.
 
@@ -27,7 +27,23 @@ Segue as seções da copy, na ordem:
 - `assets/js/main.js`: cabeçalho, animações de entrada, FAQ, CTAs que pré-marcam a frente no formulário, máscara de telefone e validação
 - `assets/img/`: imagens do site da Everest convertidas para WebP
 
-## Pendências antes de publicar
+## Publicação preparada
+
+O domínio final é `https://cloud.everestdigital.com.br/`, com document root
+`/home2/hg3ads37/cloud.everestdigital.com.br` na hospedagem 3ADS UX.
+
+O arquivo `.cpanel.yml` copia os arquivos e o redirecionamento HTTPS para esse diretório e executa
+`deploy/prepare-production.sh`. A transformação adiciona o canonical e os
+metadados sociais do domínio final. Enquanto o formulário não tiver um destino
+aprovado, a versão de produção mostra os contatos públicos da Everest no lugar
+dos campos e permanece com `noindex, nofollow` e `robots.txt` bloqueando robôs.
+O protótipo de aprovação continua independente.
+
+Para publicar por Git Version Control no cPanel, é preciso ter acesso de escrita
+ao repositório `atende3ads-ux/lp-everest`. Até lá, os arquivos preparados foram
+enviados diretamente ao document root.
+
+## Pendências para ativar a captação
 
 - **Formulário sem integração.** Falta ligar ao CRM ou e-mail de destino. Os pontos de ligação já existem:
   - `everest:lead-contato` (evento na `window`): sai assim que a pessoa conclui a etapa 1, com nome, empresa, e-mail e telefone. Serve para guardar o lead mesmo que ela não termine as outras etapas.
@@ -37,4 +53,7 @@ Segue as seções da copy, na ordem:
 - **Clientes:** espaço reservado para depoimentos e cases autorizados.
 - **Faixas de faturamento** do formulário são exemplo; confirmar com a Everest.
 - **Imagens:** o hero, Cloud, Serviços Gerenciados, Observabilidade e IA usam imagens do site atual (banco/IA). Sede, corredor do Data Center e foto do DCD LATAM Awards são reais. Trocar pelo banco de imagens da Everest quando houver material próprio em alta resolução.
-- Remover o `noindex` quando a página for para o domínio final.
+- Quando houver um destino aprovado para os leads, implementar o envio real,
+  testar o fluxo completo e só então substituir o aviso de formulário em
+  preparação. Retirar `noindex` e a restrição do `robots.txt` após a liberação
+  da versão final para busca.

@@ -43,6 +43,10 @@
 
   /* ---------- Formulário em etapas ---------- */
   const form = document.getElementById('lead-form');
+  if (document.body.hasAttribute('data-production-pending')) {
+    form.querySelector('[data-form-pending]').hidden = false;
+    return;
+  }
   const steps = [...form.querySelectorAll('.form-step')];
   const total = steps.length;
   const statusEl = form.querySelector('[data-climb-status]');
