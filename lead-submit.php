@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') reply(405, ['ok' => false]);
 if (!empty($_SERVER['HTTP_ORIGIN']) && $_SERVER['HTTP_ORIGIN'] !== 'https://cloud.everestdigital.com.br') {
     reply(403, ['ok' => false]);
 }
-if (strpos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== 0) reply(415, ['ok' => false]);
+if (strpos($_SERVER['CONTENT_TYPE'] ?? '', 'text/plain') !== 0) reply(415, ['ok' => false]);
 $raw = file_get_contents('php://input', false, null, 0, 16385);
 if ($raw === false || strlen($raw) > 16384) reply(413, ['ok' => false]);
 $request = json_decode($raw, true);

@@ -27,7 +27,7 @@ awk '
     print
     next
   }
-  /<script src="assets\/js\/main.js\?v=6" defer><\/script>/ {
+  /<script src="assets\/js\/main.js\?v=8" defer><\/script>/ {
     print "  <script src=\"assets/js/consent.js?v=2\" defer></script>"
   }
   { print }

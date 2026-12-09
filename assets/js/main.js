@@ -69,7 +69,6 @@
   let leadId = null;
   let revision = 0;
   let saveTimer = null;
-  let saveChain = Promise.resolve();
   let completed = false;
 
   const snapshot = (status) => {
@@ -87,7 +86,7 @@
     try {
       const response = await fetch(leadEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
         body: JSON.stringify(payload),
         cache: 'no-store',
         credentials: 'same-origin',
@@ -104,8 +103,7 @@
     if (!leadEndpoint || completed || !leadId) return Promise.resolve();
     clearTimeout(saveTimer);
     const payload = snapshot(status);
-    saveChain = saveChain.catch(() => {}).then(() => postSnapshot(payload));
-    return saveChain;
+    return postSnapshot(payload);
   };
 
   const scheduleSave = () => {
@@ -116,13 +114,17 @@
   };
 
   form.addEventListener('input', scheduleSave);
-  form.addEventListener('change', () => { scheduleSave(); clearTimeout(saveTimer); save().catch(() => {}); });
-  form.addEventListener('focusout', () => { if (leadId) { clearTimeout(saveTimer); save().catch(() => {}); } });
+  form.addEventListener('change', (event) => {
+    if (!event.target.matches('input[type="checkbox"], input[type="radio"], select')) return;
+    scheduleSave();
+    clearTimeout(saveTimer);
+    save().catch(() => {});
+  });
   const flushOnLeave = () => {
     if (!leadEndpoint || !leadId || completed || form.elements.website.value) return;
     clearTimeout(saveTimer);
     const payload = snapshot(submitting ? 'Concluído' : 'Em andamento');
-    navigator.sendBeacon(leadEndpoint, new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+    navigator.sendBeacon(leadEndpoint, new Blob([JSON.stringify(payload)], { type: 'text/plain;charset=UTF-8' }));
   };
   window.addEventListener('pagehide', flushOnLeave);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushOnLeave(); });
