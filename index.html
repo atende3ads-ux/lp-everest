@@ -11,7 +11,7 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/figtree-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/poppins-400-latin.woff2" crossorigin>
   <link rel="preload" as="image" href="assets/img/hero-data-center.webp">
-  <link rel="stylesheet" href="assets/css/style.css?v=9">
+  <link rel="stylesheet" href="assets/css/style.css?v=10">
   <script src="assets/js/boot.js"></script>
 </head>
 <body>
@@ -456,7 +456,8 @@
           </ul>
         </div>
 
-        <form class="lead-form reveal" id="lead-form" novalidate>
+        <form class="lead-form reveal" id="lead-form" method="post" novalidate>
+          <div class="form-honeypot" aria-hidden="true"><label for="website">Deixe este campo em branco</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <div class="form-state" data-form-fields>
             <div class="climb" data-climb>
               <p class="climb-status" aria-live="polite" data-climb-status></p>
@@ -492,7 +493,7 @@
               <div class="step-actions">
                 <button class="btn btn-amber btn-block" type="button" data-next>Continuar</button>
               </div>
-              <p class="form-note">Leva menos de um minuto. Seus dados serão usados pela Everest Digital para retornar o contato sobre esta solicitação. Consulte a <a href="https://everestdigital.com.br/politica-de-privacidade/" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>.</p>
+              <p class="form-note"><span data-preview-note>Leva menos de um minuto. Esta prévia não envia dados.</span><span data-production-note hidden>Seus dados são salvos conforme você preenche, mesmo que não conclua o formulário, e usados pela Everest Digital para retornar o contato.</span> Consulte a <a href="https://everestdigital.com.br/politica-de-privacidade/" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>.</p>
             </div>
 
             <div class="form-step" data-step="2" data-label="Frente" role="group" aria-labelledby="step2-title">
@@ -569,8 +570,9 @@
               </div>
               <div class="step-actions">
                 <button class="btn btn-outline" type="button" data-back>Voltar</button>
-                <button class="btn btn-amber" type="submit">Solicitar diagnóstico do ambiente</button>
+                <button class="btn btn-amber" type="submit" disabled>Solicitar diagnóstico do ambiente</button>
               </div>
+              <p class="form-submit-status" data-submit-status role="status" aria-live="polite" tabindex="-1"></p>
             </div>
           </div>
           <div class="form-pending" data-form-pending hidden>
@@ -615,7 +617,7 @@
   <aside class="cookie-banner" data-cookie-banner hidden aria-labelledby="cookie-title">
     <div class="cookie-banner-copy">
       <h2 id="cookie-title">Sua privacidade na Everest Cloud</h2>
-      <p>Usamos armazenamento necessário para lembrar sua escolha. Com sua autorização, podemos carregar tecnologias de estatísticas e marketing. Você pode recusar ou alterar suas preferências a qualquer momento.</p>
+      <p>Usamos armazenamento necessário para lembrar sua escolha. Com sua autorização, podemos ativar estatísticas e marketing. Você pode recusar ou alterar suas preferências a qualquer momento.</p>
       <p><a href="https://everestdigital.com.br/politica-de-privacidade/" target="_blank" rel="noopener noreferrer">Política de Privacidade</a> · <a href="https://everestdigital.com.br/politica-de-cookies/" target="_blank" rel="noopener noreferrer">Política de Cookies</a></p>
     </div>
     <div class="cookie-banner-actions">
@@ -650,6 +652,6 @@
     </div>
   </dialog>
 
-  <script src="assets/js/main.js?v=4" defer></script>
+  <script src="assets/js/main.js?v=6" defer></script>
 </body>
 </html>

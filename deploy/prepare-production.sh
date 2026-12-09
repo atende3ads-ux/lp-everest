@@ -21,13 +21,13 @@ awk '
     print "  <meta name=\"twitter:card\" content=\"summary_large_image\">"
     next
   }
-  /<body>/ { print "<body data-production-pending>"; next }
-  /<div class="form-pending" data-form-pending hidden>/ {
-    sub(/ data-form-pending hidden>/, " data-form-pending>")
+  /<body>/ { print "<body data-production>"; next }
+  /<form class="lead-form reveal" id="lead-form" method="post" novalidate>/ {
+    sub(/ novalidate>/, " data-endpoint=\"/lead-submit.php\" novalidate>")
     print
     next
   }
-  /<script src="assets\/js\/main.js\?v=4" defer><\/script>/ {
+  /<script src="assets\/js\/main.js\?v=6" defer><\/script>/ {
     print "  <script src=\"assets/js/consent.js?v=2\" defer></script>"
   }
   { print }

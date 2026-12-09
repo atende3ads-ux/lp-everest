@@ -47,6 +47,14 @@
     form.querySelector('[data-form-pending]').hidden = false;
     return;
   }
+  const leadEndpoint = form.dataset.endpoint || '';
+  if (leadEndpoint) {
+    form.querySelector('[data-preview-note]').hidden = true;
+    form.querySelector('[data-production-note]').hidden = false;
+  }
+  const submitStatus = form.querySelector('[data-submit-status]');
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = false;
   const steps = [...form.querySelectorAll('.form-step')];
   const total = steps.length;
   const statusEl = form.querySelector('[data-climb-status]');
@@ -57,9 +65,69 @@
   const cheers = ['', '', '', 'Quase lá', 'Falta só isto'];
   const greet = form.querySelector('[data-greet]');
   let current = 0;
-  let contactSent = '';
+  let submitting = false;
+  let leadId = null;
+  let revision = 0;
+  let saveTimer = null;
+  let saveChain = Promise.resolve();
+  let completed = false;
 
-  /* Eventos para a integração e para o GTM (sem dados pessoais no dataLayer) */
+  const snapshot = (status) => {
+    const fd = new FormData(form);
+    const data = Object.fromEntries(fd.entries());
+    ['frente', 'ambiente', 'motivo'].forEach((key) => { data[key] = fd.getAll(key); });
+    delete data.website;
+    if (!leadId) leadId = crypto.randomUUID();
+    return { lead: { id: leadId, ...data }, status, etapa: current + 1, revision: ++revision, website: form.elements.website.value };
+  };
+
+  const postSnapshot = async (payload) => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(leadEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        cache: 'no-store',
+        credentials: 'same-origin',
+        signal: controller.signal
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok || result.id !== leadId) throw new Error('unconfirmed');
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+
+  const save = (status = 'Em andamento') => {
+    if (!leadEndpoint || completed || !leadId) return Promise.resolve();
+    clearTimeout(saveTimer);
+    const payload = snapshot(status);
+    saveChain = saveChain.catch(() => {}).then(() => postSnapshot(payload));
+    return saveChain;
+  };
+
+  const scheduleSave = () => {
+    if (!leadEndpoint || completed || form.elements.website.value) return;
+    if (!leadId) leadId = crypto.randomUUID();
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { save().catch(() => {}); }, 700);
+  };
+
+  form.addEventListener('input', scheduleSave);
+  form.addEventListener('change', () => { scheduleSave(); clearTimeout(saveTimer); save().catch(() => {}); });
+  form.addEventListener('focusout', () => { if (leadId) { clearTimeout(saveTimer); save().catch(() => {}); } });
+  const flushOnLeave = () => {
+    if (!leadEndpoint || !leadId || completed || form.elements.website.value) return;
+    clearTimeout(saveTimer);
+    const payload = snapshot(submitting ? 'Concluído' : 'Em andamento');
+    navigator.sendBeacon(leadEndpoint, new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+  };
+  window.addEventListener('pagehide', flushOnLeave);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushOnLeave(); });
+
+  /* Eventos de progresso para o GTM, sem dados pessoais no dataLayer. */
   const pushStep = (event, etapa) => {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ event, etapa, nome_etapa: steps[etapa - 1] ? steps[etapa - 1].dataset.label : '' });
@@ -166,23 +234,16 @@
     group.addEventListener('change', () => { if (group.classList.contains('is-invalid')) checkGroup(group); });
   });
 
-  /* Etapa 1 concluída: o contato já sai, mesmo que a pessoa pare depois */
-  const sendContact = () => {
-    const data = {};
-    ['nome', 'empresa', 'email', 'telefone'].forEach((k) => { data[k] = form.elements[k].value.trim(); });
-    const key = JSON.stringify(data);
-    if (key !== contactSent) {
-      contactSent = key;
-      window.dispatchEvent(new CustomEvent('everest:lead-contato', { detail: data }));
-    }
-    const first = data.nome.split(/\s+/)[0];
+  const greetContact = () => {
+    const first = form.elements.nome.value.trim().split(/\s+/)[0];
     if (greet && first) greet.textContent = `Obrigado, ${first}. Pode marcar mais de uma.`;
   };
 
   const next = () => {
     const bad = validateStep(steps[current]);
     if (bad) { bad.focus(); return; }
-    if (current === 0) sendContact();
+    if (leadId) save().catch(() => {});
+    if (current === 0) greetContact();
     pushStep('lead_etapa', current + 1);
     if (current < total - 1) go(current + 1);
   };
@@ -218,21 +279,39 @@
     phone.value = out;
   });
 
-  /* Envio (protótipo: sem integração; ver README) */
-  form.addEventListener('submit', (event) => {
+  /* A produção confirma a gravação antes de mostrar sucesso. A prévia não envia. */
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (submitting) return;
     if (current < total - 1) { next(); return; }
     const bad = validateStep(steps[current]);
     if (bad) { bad.focus(); return; }
-    const fd = new FormData(form);
-    const data = Object.fromEntries(fd.entries());
-    ['frente', 'ambiente', 'motivo'].forEach((k) => { data[k] = fd.getAll(k); });
-    window.dispatchEvent(new CustomEvent('everest:lead', { detail: data }));
-    pushStep('lead_enviado', total);
-    form.querySelector('[data-form-fields]').hidden = true;
-    const ok = form.querySelector('[data-form-success]');
-    ok.hidden = false;
-    ok.focus();
+    if (!leadEndpoint) {
+      submitStatus.textContent = 'Esta é uma prévia do formulário. Nenhuma solicitação foi enviada.';
+      submitStatus.classList.add('is-error');
+      return;
+    }
+    if (!leadId) leadId = crypto.randomUUID();
+    submitting = true;
+    submitButton.disabled = true;
+    submitStatus.classList.remove('is-error');
+    submitStatus.textContent = 'Enviando sua solicitação…';
+    try {
+      await save('Concluído');
+      completed = true;
+      pushStep('lead_enviado', total);
+      form.querySelector('[data-form-fields]').hidden = true;
+      const ok = form.querySelector('[data-form-success]');
+      ok.hidden = false;
+      ok.focus();
+    } catch (_) {
+      submitStatus.textContent = 'Não foi possível confirmar o envio. Tente novamente ou fale conosco por telefone ou e-mail.';
+      submitStatus.classList.add('is-error');
+      submitStatus.focus();
+    } finally {
+      submitting = false;
+      submitButton.disabled = false;
+    }
   });
 
   render();

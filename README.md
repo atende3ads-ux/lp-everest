@@ -27,6 +27,8 @@ Segue as seções da copy, na ordem:
 - `assets/js/main.js`: cabeçalho, animações de entrada, FAQ, CTAs que pré-marcam a frente no formulário, máscara de telefone e validação
 - `assets/js/boot.js`: ativa os estilos progressivos sem JavaScript inline
 - `assets/js/consent.js`: preferências de cookies e carregamento do GTM na versão de produção
+- `lead-submit.php`: valida o envio e encaminha ao Apps Script por HTTPS, sem expor o destino no navegador
+- `apps-script/Code.gs`: atualiza uma linha por visitante na planilha de leads do Atendimento
 - `assets/img/`: imagens do site da Everest convertidas para WebP
 - `assets/fonts/`: Figtree e Poppins servidas localmente, com licenças OFL
 
@@ -37,10 +39,20 @@ O domínio final é `https://cloud.everestdigital.com.br/`, com document root
 
 O arquivo `.cpanel.yml` copia os arquivos e o redirecionamento HTTPS para esse diretório e executa
 `deploy/prepare-production.sh`. A transformação adiciona o canonical e os
-metadados sociais do domínio final. Enquanto o formulário não tiver um destino
-aprovado, a versão de produção mostra os contatos públicos da Everest no lugar
-dos campos e permanece com `noindex, nofollow` e `robots.txt` bloqueando robôs.
-O protótipo de aprovação continua independente.
+metadados sociais do domínio final e liga o formulário ao endpoint local.
+A produção permanece com `noindex, nofollow` e `robots.txt` bloqueando robôs.
+O protótipo de aprovação continua independente e não envia dados.
+
+O formulário salva os campos preenchidos progressivamente e também ao sair da
+página. O ID da visita mantém os dados na mesma linha; a revisão impede que um
+envio antigo sobrescreva um mais novo. A coluna Status distingue `Em andamento`
+de `Concluído`. Uma falha no envio final mantém o formulário aberto para tentar
+novamente. A planilha privada é `Everest Cloud | Leads da LP` no Drive de
+`atendimento.3ads@gmail.com`.
+
+O arquivo de configuração do PHP deve ficar fora do document root, em
+`/home2/hg3ads37/everest-cloud-lead-config.php`. Há um modelo em
+`deploy/everest-cloud-lead-config.example.php`. Não versionar o segredo.
 
 ## GTM, consentimento e segurança
 
@@ -67,17 +79,11 @@ Para publicar por Git Version Control no cPanel, é preciso ter acesso de escrit
 ao repositório `atende3ads-ux/lp-everest`. Até lá, os arquivos preparados foram
 enviados diretamente ao document root.
 
-## Pendências para ativar a captação
+## Pendências de conteúdo
 
-- **Formulário sem integração.** Falta ligar ao CRM ou e-mail de destino. Os pontos de ligação já existem:
-  - `everest:lead-contato` (evento na `window`): sai assim que a pessoa conclui a etapa 1, com nome, empresa, e-mail e telefone. Serve para guardar o lead mesmo que ela não termine as outras etapas.
-  - `everest:lead` (evento na `window`): sai no envio final, com todos os campos.
-  - `dataLayer`: `lead_etapa` a cada etapa concluída (com `etapa` e `nome_etapa`) e `lead_enviado` no final, sem dados pessoais, para montar o funil no GTM/GA4.
+- O `dataLayer` recebe `lead_etapa` e `lead_enviado` sem dados pessoais, para o funil no GTM/GA4.
 - **Logos, selos e troféus:** inserir só os de uso autorizado (a copy pede isso). Hoje as certificações e prêmios aparecem em texto.
 - **Clientes:** espaço reservado para depoimentos e cases autorizados.
-- **Faixas de faturamento** do formulário são exemplo; confirmar com a Everest.
+- **Faixas de faturamento:** o usuário confirmou manter as faixas atuais em 09/12/2026.
 - **Imagens:** o hero, Cloud, Serviços Gerenciados, Observabilidade e IA usam imagens do site atual (banco/IA). Sede, corredor do Data Center e foto do DCD LATAM Awards são reais. Trocar pelo banco de imagens da Everest quando houver material próprio em alta resolução.
-- Quando houver um destino aprovado para os leads, implementar o envio real,
-  testar o fluxo completo e só então substituir o aviso de formulário em
-  preparação. Retirar `noindex` e a restrição do `robots.txt` após a liberação
-  da versão final para busca.
+- Retirar `noindex` e a restrição do `robots.txt` após a liberação da versão final para busca.
