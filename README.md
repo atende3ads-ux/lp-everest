@@ -54,6 +54,20 @@ O arquivo de configuração do PHP deve ficar fora do document root, em
 `/home2/hg3ads37/everest-cloud-lead-config.php`. Há um modelo em
 `deploy/everest-cloud-lead-config.example.php`. Não versionar o segredo.
 
+## Validação do formulário
+
+O navegador e o PHP removem espaços nas extremidades. Nome exige duas letras
+(inclusive acentuadas). Empresa e cargo exigem dois caracteres e pelo menos uma
+letra ou número. O e-mail deve seguir `usuario@dominio.tld`, inclusive em serviços
+gratuitos. O telefone aceita DDD de 11 a 99 e oito dígitos, ou nove começando
+por 9, com prefixo 55 opcional. Números com todos os dígitos iguais são recusados.
+
+A captura parcial envia campos inválidos em branco e ignora visitas sem nenhum
+dado válido. Ela grava desde o primeiro campo válido, mesmo antes de haver e-mail
+ou telefone, e atualiza a mesma linha conforme o preenchimento avança. Para concluir, é necessário
+preencher o contato, marcar pelo menos uma opção por grupo, informar cargo e
+escolher faturamento. O cenário é opcional.
+
 ## GTM, consentimento e segurança
 
 - Contêiner da Everest: `GTM-NZBTZ42G`. Em 08/12/2026, a versão publicada

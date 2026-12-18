@@ -13,17 +13,41 @@ function reply(int $status, array $data): void {
 
 function field($value, int $max, bool $required = true): ?string {
     if (!is_string($value)) return null;
-    $clean = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u', ' ', $value) ?? '');
+    $clean = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u', ' ', $value) ?? '';
+    $clean = preg_replace('/^[\s\x{FEFF}]+|[\s\x{FEFF}]+$/u', '', $clean) ?? '';
     if (strlen($clean) > $max || ($required && $clean === '')) return null;
     return $clean;
 }
 
-function choices($value, int $maxItems): ?array {
-    if (!is_array($value) || count($value) > $maxItems) return null;
+function validPhone(string $value): bool {
+    if (!preg_match('/^\+?[0-9() -]+$/D', $value)) return false;
+    $digits = preg_replace('/[^0-9]/', '', $value);
+    if (strlen($digits) > 11 && strpos($digits, '55') === 0) {
+        $digits = substr($digits, 2);
+    } elseif (strpos($value, '+') === 0) {
+        return false;
+    }
+    return preg_match('/^(?:1[1-9]|[2-9]\d)9?\d{8}$/', $digits) && !preg_match('/^(\d)\1+$/', $digits);
+}
+
+function validEmail(string $value): bool {
+    $parts = explode('@', $value);
+    if (count($parts) !== 2) return false;
+    [$user, $domain] = $parts;
+    return strlen($user) <= 64 && preg_match('/^[a-z0-9.!#$%&\'*+\/=?^_`{|}~-]+$/iD', $user)
+        && !preg_match('/^\.|\.\.|\.$/', $user)
+        && preg_match('/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/iD', $domain);
+}
+
+function choices($value, array $allowed, bool $partial): ?array {
+    if (!is_array($value) || count($value) > count($allowed)) return null;
     $result = [];
     foreach ($value as $item) {
         $clean = field($item, 90);
-        if ($clean === null) return null;
+        if ($clean === null || !in_array($clean, $allowed, true)) {
+            if ($partial) continue;
+            return null;
+        }
         $result[] = $clean;
     }
     return array_values(array_unique($result));
@@ -50,27 +74,49 @@ $revision = $request['revision'] ?? null;
 if (!in_array($status, ['Em andamento', 'Concluído'], true) || !is_int($etapa) || $etapa < 1 || $etapa > 5 ||
     !is_int($revision) || $revision < 1 || $revision > 100000) reply(400, ['ok' => false]);
 
-$lead = [
-    'id' => $id,
-    'nome' => field($input['nome'] ?? '', 120, false),
-    'empresa' => field($input['empresa'] ?? '', 180, false),
-    'email' => field($input['email'] ?? '', 254, false),
-    'telefone' => field($input['telefone'] ?? '', 32, false),
-    'frente' => choices($input['frente'] ?? [], 5),
-    'ambiente' => choices($input['ambiente'] ?? [], 7),
-    'motivo' => choices($input['motivo'] ?? [], 7),
-    'cargo' => field($input['cargo'] ?? '', 120, false),
-    'faturamento' => field($input['faturamento'] ?? '', 90, false),
-    'cenario' => field($input['cenario'] ?? '', 2000, false),
+$partial = $status === 'Em andamento';
+$allowed = [
+    'frente' => ['Cloud Computing', 'Serviços Gerenciados', 'Observabilidade e Monitoramento', 'Inteligência Artificial', 'Outro'],
+    'ambiente' => ['AWS', 'Azure', 'Google Cloud', 'VMware', 'Data Center próprio', 'Colocation', 'Outro'],
+    'motivo' => ['Custo', 'Disponibilidade / incidente', 'Fim ou renovação de contrato', 'Renovação VMware',
+        'Auditoria / compliance', 'Expansão do ambiente', 'Outro'],
+    'faturamento' => ['Até R$ 50 milhões por ano', 'De R$ 50 milhões a R$ 300 milhões por ano',
+        'De R$ 300 milhões a R$ 1 bilhão por ano', 'Acima de R$ 1 bilhão por ano', 'Prefiro não informar'],
 ];
-if (in_array(null, $lead, true)) reply(400, ['ok' => false]);
-if ($status === 'Concluído' && ($lead['nome'] === '' || $lead['empresa'] === '' ||
-    !filter_var($lead['email'], FILTER_VALIDATE_EMAIL) ||
-    !preg_match('/^\d{10,11}$/', preg_replace('/\D/', '', $lead['telefone'])) ||
-    !$lead['frente'] || !$lead['ambiente'] || !$lead['motivo'] ||
-    $lead['cargo'] === '' || $lead['faturamento'] === '')) {
-    reply(400, ['ok' => false]);
+$lead = [];
+$limits = ['nome' => 120, 'empresa' => 180, 'email' => 254, 'telefone' => 32,
+    'cargo' => 120, 'faturamento' => 90, 'cenario' => 2000];
+foreach ($limits as $key => $limit) {
+    $value = field($input[$key] ?? '', $limit, $key !== 'cenario');
+    $valid = $value !== null;
+    if ($valid && $key === 'nome') $valid = (bool) preg_match('/\p{L}.*\p{L}/su', $value);
+    if ($valid && ($key === 'empresa' || $key === 'cargo')) {
+        $valid = (bool) (preg_match('/^.{2}/su', $value) && preg_match('/[\p{L}\p{N}]/u', $value));
+    }
+    if ($valid && $key === 'telefone') $valid = validPhone($value);
+    if ($valid && $key === 'email') $valid = validEmail($value);
+    if ($valid && $key === 'faturamento') $valid = in_array($value, $allowed['faturamento'], true);
+    if (!$valid && !$partial) reply(400, ['ok' => false]);
+    $lead[$key] = $valid ? $value : '';
 }
+foreach (['frente', 'ambiente', 'motivo'] as $key) {
+    $selected = choices($input[$key] ?? [], $allowed[$key], $partial);
+    if (!$selected && !$partial) reply(400, ['ok' => false]);
+    $lead[$key] = $selected ?? [];
+}
+// A primeira informação válida já é capturada, mesmo sem contato completo.
+if ($partial) {
+    $hasData = false;
+    foreach ($lead as $value) {
+        if (is_array($value) ? count($value) > 0 : $value !== '') {
+            $hasData = true;
+            break;
+        }
+    }
+    if (!$hasData) reply(200, ['ok' => true, 'id' => $id, 'skipped' => true]);
+}
+
+$lead['id'] = $id;
 
 $configPath = getenv('EVEREST_LEAD_CONFIG') ?: dirname(__DIR__) . '/everest-cloud-lead-config.php';
 if (!is_file($configPath)) reply(503, ['ok' => false]);

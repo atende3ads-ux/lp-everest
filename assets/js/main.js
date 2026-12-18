@@ -71,11 +71,51 @@
   let saveTimer = null;
   let completed = false;
 
+  const phone = document.getElementById('telefone');
+  const limits = { nome: 120, empresa: 180, email: 254, telefone: 32, cargo: 120, cenario: 2000 };
+  const encoder = new TextEncoder();
+  const normalize = (value) => value.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, ' ').trim();
+
+  const validPhone = (value) => {
+    if (!/^\+?[0-9() -]+$/.test(value)) return false;
+    let digits = value.replace(/\D/g, '');
+    if (digits.length > 11 && digits.startsWith('55')) digits = digits.slice(2);
+    else if (value.startsWith('+')) return false;
+    return /^(?:1[1-9]|[2-9]\d)9?\d{8}$/.test(digits) && !/^(\d)\1+$/.test(digits);
+  };
+
+  const validEmail = (value) => {
+    const [user, domain, ...extra] = value.split('@');
+    return !extra.length && user.length <= 64 && /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/i.test(user)
+      && !/^\.|\.\.|\.$/.test(user)
+      && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(domain || '');
+  };
+
+  const fieldError = (name, value) => {
+    if (!value) return name === 'cenario' ? '' : 'Preencha este campo.';
+    if (encoder.encode(value).length > limits[name]) return 'Reduza o tamanho deste campo.';
+    if (name === 'nome' && !/\p{L}.*\p{L}/su.test(value)) return 'Informe um nome com pelo menos duas letras.';
+    if (['empresa', 'cargo'].includes(name) && ([...value].length < 2 || !/[\p{L}\p{N}]/u.test(value))) {
+      return 'Use pelo menos dois caracteres, incluindo uma letra ou número.';
+    }
+    if (name === 'telefone' && !validPhone(value)) return 'Informe um telefone válido com DDD.';
+    if (name === 'email' && !validEmail(value)) return 'Informe um e-mail válido com @.';
+    return '';
+  };
+
   const snapshot = (status) => {
     const fd = new FormData(form);
-    const data = Object.fromEntries(fd.entries());
-    ['frente', 'ambiente', 'motivo'].forEach((key) => { data[key] = fd.getAll(key); });
-    delete data.website;
+    const data = { faturamento: normalize(fd.get('faturamento') || '') };
+    for (const key of ['frente', 'ambiente', 'motivo']) {
+      data[key] = fd.getAll(key).map(normalize).filter(Boolean);
+    }
+    for (const name of Object.keys(limits)) {
+      const value = normalize(fd.get(name) || '');
+      data[name] = fieldError(name, value) ? '' : value;
+    }
+    /* Guarda o primeiro campo válido, mesmo antes de haver um contato completo. */
+    const hasData = Object.values(data).some((value) => Array.isArray(value) ? value.length > 0 : value !== '');
+    if (status === 'Em andamento' && !hasData) return null;
     if (!leadId) leadId = crypto.randomUUID();
     return { lead: { id: leadId, ...data }, status, etapa: current + 1, revision: ++revision, website: form.elements.website.value };
   };
@@ -103,7 +143,7 @@
     if (!leadEndpoint || completed || !leadId) return Promise.resolve();
     clearTimeout(saveTimer);
     const payload = snapshot(status);
-    return postSnapshot(payload);
+    return payload ? postSnapshot(payload) : Promise.resolve();
   };
 
   const scheduleSave = () => {
@@ -124,6 +164,7 @@
     if (!leadEndpoint || !leadId || completed || form.elements.website.value) return;
     clearTimeout(saveTimer);
     const payload = snapshot(submitting ? 'Concluído' : 'Em andamento');
+    if (!payload) return;
     navigator.sendBeacon(leadEndpoint, new Blob([JSON.stringify(payload)], { type: 'text/plain;charset=UTF-8' }));
   };
   window.addEventListener('pagehide', flushOnLeave);
@@ -165,18 +206,30 @@
   }));
 
   /* Validação */
-  const phone = document.getElementById('telefone');
+  /* Não descartar letras ou dígitos excedentes que tornariam o número inválido. */
+  phone.addEventListener('input', () => {
+    const value = phone.value.trim();
+    if (!/^\+?[0-9() -]*$/.test(value)) return;
+    const digits = value.replace(/\D/g, '');
+    const country = digits.startsWith('55') && (digits.length > 11 || value.startsWith('+'));
+    if (value.startsWith('+') && !country) return;
+    const d = country ? digits.slice(2) : digits;
+    if (d.length > 11) return;
+    let out = d;
+    if (d.length > 2) out = `(${d.slice(0, 2)}) ${d.slice(2)}`;
+    if (d.length > 6) out = `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}`;
+    phone.value = ((country ? '+55 ' : '') + out).trim();
+  });
+
   const showError = (input) => {
     const field = input.closest('.field');
     if (!field) return;
-    if (input === phone) {
-      const digits = phone.value.replace(/\D/g, '').length;
-      phone.setCustomValidity(digits && digits < 10 ? 'Informe o telefone com DDD.' : '');
-    }
+    input.setCustomValidity(fieldError(input.name, normalize(input.value)));
     let msg = field.querySelector('.field-error');
     if (input.validity.valid) {
       field.classList.remove('is-invalid');
       input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
       if (msg) msg.remove();
       return;
     }
@@ -189,9 +242,7 @@
       field.appendChild(msg);
       input.setAttribute('aria-describedby', msg.id);
     }
-    msg.textContent = input.validity.valueMissing ? 'Preencha este campo.'
-      : input.validity.typeMismatch ? 'Informe um e-mail válido.'
-      : input.validationMessage;
+    msg.textContent = input.validationMessage;
   };
 
   const checkGroup = (group) => {
@@ -218,7 +269,8 @@
 
   const validateStep = (step) => {
     let firstBad = null;
-    step.querySelectorAll('input[required]').forEach((input) => {
+    step.querySelectorAll('input[required], textarea').forEach((input) => {
+      input.value = normalize(input.value);
       showError(input);
       if (!input.validity.valid && !firstBad) firstBad = input;
     });
@@ -228,7 +280,7 @@
     return firstBad;
   };
 
-  form.querySelectorAll('input[required]').forEach((input) => {
+  form.querySelectorAll('input[required], textarea').forEach((input) => {
     input.addEventListener('blur', () => { if (input.value) showError(input); });
     input.addEventListener('input', () => { if (input.closest('.field').classList.contains('is-invalid')) showError(input); });
   });
@@ -271,23 +323,19 @@
     });
   });
 
-  /* Máscara simples de telefone */
-  phone.addEventListener('input', () => {
-    const d = phone.value.replace(/\D/g, '').slice(0, 11);
-    let out = d;
-    if (d.length > 2) out = `(${d.slice(0, 2)}) ${d.slice(2)}`;
-    if (d.length > 6) out = `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`;
-    if (d.startsWith('0800')) out = d.replace(/^(\d{4})(\d{3})(\d{0,4}).*/, '$1 $2 $3').trim();
-    phone.value = out;
-  });
-
   /* A produção confirma a gravação antes de mostrar sucesso. A prévia não envia. */
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (submitting) return;
     if (current < total - 1) { next(); return; }
-    const bad = validateStep(steps[current]);
-    if (bad) { bad.focus(); return; }
+    for (const [index, step] of steps.entries()) {
+      const bad = validateStep(step);
+      if (bad) {
+        if (index !== current) go(index);
+        bad.focus();
+        return;
+      }
+    }
     if (!leadEndpoint) {
       submitStatus.textContent = 'Esta é uma prévia do formulário. Nenhuma solicitação foi enviada.';
       submitStatus.classList.add('is-error');
